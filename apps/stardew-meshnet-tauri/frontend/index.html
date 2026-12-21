@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stardew Meshnet</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #E9E6DE;
+      color: #1B211B;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #151915;
+        color: #ECEAE3;
+      }
+    }
+    .loader {
+      text-align: center;
+      padding: 24px;
+      max-width: 340px;
+    }
+    .badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: #2C674B;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+    p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.78;
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="badge" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="6" r="3"></circle>
+        <circle cx="18" cy="18" r="3"></circle>
+        <line x1="8.7" y1="10.7" x2="15.3" y2="7.3"></line>
+        <line x1="8.7" y1="13.3" x2="15.3" y2="16.7"></line>
+      </svg>
+    </div>
+    <h1>Stardew Meshnet</h1>
+    <p id="msg">Menyiapkan layanan meshnet lokal...</p>
+  </div>
+  <script>
+    const TARGET = "http://127.0.0.1:25100/";
+    let tries = 0;
+    async function waitAndRedirect() {
+      tries += 1;
+      try {
+        await fetch(TARGET + "local/status", { mode: "no-cors", cache: "no-store" });
+        window.location.replace(TARGET);
+        return;
+      } catch (_) {}
+      if (tries > 40) {
+        document.getElementById("msg").textContent = "Layanan lokal belum merespons. Coba tutup lalu buka ulang aplikasi.";
+        return;
+      }
+      setTimeout(waitAndRedirect, 200);
+    }
+    waitAndRedirect();
+  </script>
+</body>
+</html>
