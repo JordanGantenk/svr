@@ -1,93 +1,142 @@
-# SVR — Stardew Valley Relay
+<div align="center">
+<img src="apps/stardew-meshnet-tauri/app-icon.png" alt="SVR Logo" width="128" height="128" />
 
-Aplikasi multiplayer **Stardew Valley** lintas **Windows (PC)** dan **Android** tanpa port forwarding, Hamachi, atau VPN tambahan. Cukup pilih room atau buat room baru, lalu main lewat fitur LAN bawaan Stardew Valley.
+<h1>SVR — Stardew Valley Co-op Meshnet</h1>
 
-- **Web:** https://svr.nyvora.my.id
-- **Unduhan Terbaru:** https://github.com/JordanGantenk/svr/releases
-- **Komunitas Discord:** https://discord.gg/sVYTeRAV6y
+<p>
+<b>Cross-platform multiplayer client for Stardew Valley (Windows &amp; Android)</b><br/>
+Play LAN co-op anywhere without port forwarding, Hamachi, or extra VPNs.
+</p>
 
----
+<p>
+<a href="https://github.com/JordanGantenk/svr/releases">
+<img src="https://img.shields.io/github/v/release/JordanGantenk/svr?style=for-the-badge&color=2ea043" alt="Latest Release" />
+</a>
+<a href="LICENSE">
+<img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="License: GPLv3" />
+</a>
+<img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-0078D6?style=for-the-badge" alt="Platform" />
+<a href="https://discord.gg/sVYTeRAV6y">
+<img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" />
+</a>
+</p>
 
-## Fitur Utama
-- **Cross-Platform Desktop & Android:** Mabar bareng antar pengguna Windows dan Android lewat satu server relay ringan.
-- **Room Terbuka & Privat:** Tampilkan world di **Daftar World Aktif** agar mudah ditemukan, atau buat **Room Privat** dengan login Discord.
-- **Filter Mode & Perangkat:** Saring room berdasarkan mode (**Vanilla / Mod**) dan perangkat (**Desktop / Android**), lengkap dengan peringatan kecocokan SMAPI.
-- **Jalan di Latar Belakang:** Menyembunyikan jendela ke taskbar tray di Windows dan memakai notifikasi aktif di Android agar room tidak terputus saat bermain.
-- **Kontrol Host & Link Aman:** Host dapat melakukan **Kick / Ban**, menulis catatan room, dan membagikan tautan Discord atau Mod yang sudah difilter aman.
-- **Chat Room Otomatis Bersih:** Chat hanya tersimpan sementara selama room aktif dan langsung terhapus otomatis saat room ditutup atau pemain keluar.
-- **Auto-Keluar Saat Host Keluar:** Guest otomatis dikembalikan ke Lobby jika Host menutup room atau keluar.
-
-## Cara Pakai
-
-### Sebagai Host (Pembuat Room)
-1. Buka aplikasi **SVR** lalu pilih tab **Buka Room (Host)**.
-2. Pilih **Room Terbuka** (tampil di lobi) atau **Room Privat** (login Discord).
-3. Klik **Buka Room sebagai Host**, lalu buka Stardew Valley (**Co-op > Host**).
-
-### Sebagai Guest (Bergabung ke Teman)
-1. Buka aplikasi **SVR**, pilih world dari **Daftar World Aktif** atau masukkan **Room ID** di tab **Gabung ke Teman**.
-2. Klik **Masuk ke Room** sampai alamat IP lokal muncul.
-3. Buka Stardew Valley (**Co-op > Join LAN Game**) lalu masukkan IP lokal dari SVR.
-
-## Unduhan
-
-| Platform | Nama File | Keterangan |
-| :--- | :--- | :--- |
-| **Windows 64-bit** | `Stardew-Meshnet-win-64bit.exe` | Mayoritas PC/Laptop Windows 10 & 11 |
-| **Windows 32-bit** | `Stardew-Meshnet-win-32bit.exe` | PC/Laptop Windows 32-bit |
-| **Android 64-bit** | `Stardew-Meshnet-arm64.apk` | Mayoritas HP Android modern |
-| **Android 32-bit** | `Stardew-Meshnet-arm32.apk` | HP Android lama (32-bit) |
-
-> **Catatan Server:** Saat ini SVR masih berjalan di **1 server utama**. Sebelum melaporkan lag atau kendala koneksi di Discord, silakan cek koneksi dan ping langsung dari dalam aplikasi SVR terlebih dahulu.
-
-## Keamanan & Lisensi
-- Tidak memasang driver VPN ke perangkat dan **tidak mengubah file game** Stardew Valley.
-- Proyek open-source di bawah lisensi **GNU GPLv3**.
-- Dibuat & dikelola oleh **Jordan** ([@JordanGantenk](https://github.com/JordanGantenk)).
-
----
+<p>
+<a href="#english"><b>English</b></a> &nbsp;|&nbsp;
+<a href="#bahasa-indonesia"><b>Bahasa Indonesia</b></a>
+</p>
+</div>
 
 # English
 
-A lightweight **Stardew Valley** multiplayer relay for **Windows** and **Android**—no port forwarding, Hamachi, or extra VPN required. Simply join or host a room and play using Stardew Valley's built-in LAN multiplayer.
+## What is SVR?
 
-- **Website:** https://svr.nyvora.my.id
-- **Latest Downloads:** https://github.com/JordanGantenk/svr/releases
-- **Discord Community:** https://discord.gg/sVYTeRAV6y
+**SVR (Stardew Valley Relay / Meshnet)** is a lightweight multiplayer helper app for **Stardew Valley** on **Windows (PC/Laptop)** and **Android**. It lets you host and join co-op farms over the internet using Stardew Valley's built-in LAN multiplayer—no router port forwarding, no Hamachi, and no extra VPN required.
 
 ## Key Features
-- **Cross-Platform Desktop & Android:** Play together between Windows PCs and Android phones over a single lightweight relay.
-- **Public & Private Rooms:** List your farm in **Active Worlds** or create a **Private Room** with Discord login.
-- **Mode & Device Filters:** Filter rooms by **Vanilla / Mod** and **Desktop / Android**, with SMAPI compatibility warnings.
-- **Background Operation:** Minimizes to the Windows tray and runs an active Android notification so your room stays connected while playing.
-- **Host Controls & Safe Links:** Hosts can **Kick / Ban**, write a room note, and share verified Discord or Mod links safely.
-- **Automatic Chat Cleanup:** Room chat exists only while the room is active and clears immediately when leaving or closing the room.
-- **Auto-Leave on Host Exit:** Guests return automatically to the Lobby when the Host leaves or closes the room.
 
-## How to Use
-
-### As Host
-1. Open **SVR** and select the **Host** tab.
-2. Choose **Public Room** (listed in lobby) or **Private Room** (Discord login).
-3. Click **Start Room**, then launch Stardew Valley (**Co-op > Host**).
-
-### As Guest
-1. Open **SVR**, pick a farm from **Active Worlds**, or enter a **Room ID**.
-2. Click **Join Room** until the local IP address appears.
-3. Open Stardew Valley (**Co-op > Join LAN Game**) and enter the local IP from SVR.
+* **Public & Private Rooms:** List your farm in the public *Active Worlds* lobby, or create a private Room ID protected by Discord login.
+* **World Filters & Mod Safety:** Search and filter worlds by `VANILLA` / `MOD` and `Desktop` / `Android`, complete with SMAPI cross-device compatibility warnings.
+* **Runs Smoothly in the Background:**
+  * **Windows:** Closing the window minimizes the app to the **System Tray** with live Room ID, Ping, and player count.
+  * **Android:** Keeps an active background notification so your room stays connected while you play.
+* **Host Controls & Safe Links:** Kick or temporarily ban disruptive players, set a *Room Note*, and share **Discord / Mod** links restricted to verified HTTPS domains.
+* **Auto-Leave & Clean Room Chat:** Guests automatically return to the Lobby when the Host closes/leaves the room, and local room chat clears immediately on exit.
+* **Audio Alerts & Auto-Update:** Toggleable join/leave notification sounds, new-version notices, and UDP port conflict checks before starting a room.
 
 ## Downloads
 
-| Platform | File Name | Notes |
-| :--- | :--- | :--- |
-| **Windows 64-bit** | `Stardew-Meshnet-win-64bit.exe` | Most Windows 10 & 11 PCs and laptops |
-| **Windows 32-bit** | `Stardew-Meshnet-win-32bit.exe` | Older 32-bit Windows systems |
-| **Android 64-bit** | `Stardew-Meshnet-arm64.apk` | Most modern Android phones |
-| **Android 32-bit** | `Stardew-Meshnet-arm32.apk` | Older 32-bit Android phones |
+Ready-to-use executables and APKs are available on the <a href="https://github.com/JordanGantenk/svr/releases"><b>GitHub Releases</b></a> page:
 
-> **Server Notice:** SVR currently runs on **1 main server**. Before reporting lag or connection issues on Discord, please check your connection and ping inside the SVR app first.
+| Platform | Architecture | File | Recommended For |
+| :--- | :--- | :--- | :--- |
+| **Windows** | 64-bit (`x86_64`) | `Stardew-Meshnet-win-64bit.exe` | Most Windows 10 / 11 PCs & laptops |
+| **Windows** | 32-bit (`i686`) | `Stardew-Meshnet-win-32bit.exe` | Older 32-bit Windows systems |
+| **Android** | 64-bit (`arm64-v8a`) | `Stardew-Meshnet-arm64.apk` | Most modern Android phones |
+| **Android** | 32-bit (`armeabi-v7a`) | `Stardew-Meshnet-arm32.apk` | Older 32-bit Android phones |
 
-## Safety & License
-- Installs no virtual VPN driver and **never modifies Stardew Valley game files**.
-- Open-source under **GNU GPLv3**.
-- Created & maintained by **Jordan** ([@JordanGantenk](https://github.com/JordanGantenk)).
+## How to Use
+
+1. **Host:** Open SVR → select **Host** → choose Public or Private Room → click **Create Room** → open Stardew Valley (*Co-op → Host*).
+2. **Guest:** Open SVR → pick a world from the list or enter a **Room ID** → click **Join Room** → open Stardew Valley (*Co-op → Join LAN Game*) and enter the local IP shown in SVR.
+
+> **Installation Tips:**
+> * **Windows:** If *Windows protected your PC (SmartScreen)* appears, click **More info → Run anyway** (open-source releases do not use a paid code-signing certificate).
+> * **Android:** Allow installation from *Unknown Sources* and grant notification permission so the background service stays stable.
+
+## Server Notice
+
+> **Important:** SVR currently runs on **1 dedicated server**.
+> Before reporting lag, timeouts, or connection issues, please **check your in-app ping indicator** and make sure your own internet connection is stable first.
+
+## Community & Support
+
+Need help or looking for Stardew Valley co-op friends? Join our Discord server:
+
+<a href="https://discord.gg/sVYTeRAV6y">
+<img src="https://img.shields.io/badge/Join%20SVR%20Discord%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Discord" />
+</a>
+
+## Creator & License
+
+* **Creator:** **Jordan** (<a href="https://github.com/JordanGantenk">@JordanGantenk</a>)
+* **License:** <a href="LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>
+
+# Bahasa Indonesia
+
+## Apa itu SVR?
+
+**SVR (Stardew Valley Relay / Meshnet)** adalah aplikasi pendamping multiplayer yang ringan untuk **Stardew Valley** di **Windows (PC/Laptop)** dan **Android**. Aplikasi ini memudahkan kamu membuat dan bergabung ke world mabar lewat fitur LAN bawaan Stardew Valley—tanpa perlu port forwarding router, Hamachi, atau VPN tambahan.
+
+## Fitur Utama
+
+* **Room Terbuka & Room Privat:** Tampilkan farm kamu di daftar *World Aktif*, atau buat Room ID privat dengan login Discord.
+* **Filter World & Peringatan Mod:** Cari dan filter room berdasarkan `VANILLA` / `MOD` serta `Desktop` / `Android`, lengkap dengan peringatan kecocokan SMAPI antar perangkat.
+* **Berjalan Stabil di Latar Belakang:**
+  * **Windows:** Menutup jendela (`X`) akan menyembunyikan aplikasi ke **System Tray** dengan status Room ID, Ping, dan jumlah pemain secara real-time.
+  * **Android:** Menggunakan notifikasi latar belakang agar koneksi room tidak terputus saat membuka game.
+* **Kontrol Host & Link Aman:** Fitur **Kick / Ban sementara**, catatan room (*Room Note*), serta berbagi link **Discord / Mod** khusus tautan aman terverifikasi.
+* **Auto-Keluar & Chat Bersih:** Guest otomatis kembali ke Lobby saat Host menutup/keluar dari room, dan riwayat chat lokal langsung terhapus saat keluar.
+* **Suara Notifikasi & Cek Update:** Suara notifikasi saat pemain bergabung/keluar (bisa dimatikan), info versi baru, dan pengecekan bentrok port UDP sebelum room dimulai.
+
+## Unduhan
+
+Aplikasi siap pakai (`.exe` dan `.apk`) sudah tersedia langsung di halaman <a href="https://github.com/JordanGantenk/svr/releases"><b>GitHub Releases</b></a>:
+
+| Platform | Arsitektur | File | Disarankan Untuk |
+| :--- | :--- | :--- | :--- |
+| **Windows** | 64-bit (`x86_64`) | `Stardew-Meshnet-win-64bit.exe` | Mayoritas PC & laptop Windows 10 / 11 |
+| **Windows** | 32-bit (`i686`) | `Stardew-Meshnet-win-32bit.exe` | PC & laptop Windows versi lama (32-bit) |
+| **Android** | 64-bit (`arm64-v8a`) | `Stardew-Meshnet-arm64.apk` | Mayoritas HP Android modern |
+| **Android** | 32-bit (`armeabi-v7a`) | `Stardew-Meshnet-arm32.apk` | HP Android lama / 32-bit |
+
+## Cara Pakai Singkat
+
+1. **Host:** Buka SVR → pilih **Host** → pilih Room Terbuka atau Privat → klik **Buat Room** → buka Stardew Valley (*Co-op → Host*).
+2. **Guest:** Buka SVR → pilih World dari daftar atau masukkan **Room ID** → klik **Gabung Room** → buka Stardew Valley (*Co-op → Join LAN Game*) lalu masukkan alamat IP lokal yang tampil di SVR.
+
+> **Catatan Instalasi:**
+> * **Windows:** Jika muncul peringatan *Windows protected your PC (SmartScreen)*, klik **More info → Run anyway** (aplikasi open-source belum memakai sertifikat berbayar).
+> * **Android:** Izinkan pemasangan dari *Sumber Tidak Dikenal (Unknown Sources)* dan izinkan notifikasi agar layanan latar belakang berjalan stabil.
+
+## Catatan Server
+
+> **Penting:** Saat ini SVR hanya mengoperasikan **1 server utama**.
+> Sebelum melaporkan lag atau kendala koneksi di Discord, silakan **cek indikator ping langsung di dalam aplikasi** dan pastikan koneksi internet masing-masing stabil terlebih dahulu.
+
+## Komunitas & Bantuan
+
+Punya pertanyaan, butuh bantuan, atau mau cari teman mabar Stardew Valley? Gabung ke server Discord resmi kami:
+
+<a href="https://discord.gg/sVYTeRAV6y">
+<img src="https://img.shields.io/badge/Gabung%20Server%20Discord%20SVR-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Gabung Discord" />
+</a>
+
+## Kreator & Lisensi
+
+* **Kreator:** **Jordan** (<a href="https://github.com/JordanGantenk">@JordanGantenk</a>)
+* **Lisensi:** <a href="LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>
+
+<p align="center">
+Dibuat untuk komunitas mabar Stardew Valley oleh <b>Jordan</b>.
+</p>
