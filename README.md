@@ -168,5 +168,5 @@ Punya pertanyaan, butuh bantuan, atau mau cari teman mabar Stardew Valley? Gabun
 * **Lisensi:** <a href="LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>
 
 <p align="center">
-Dibuat untuk komunitas mabar Stardew Valley oleh <b>Jordan</b>.
+Dibuat untuk mempermudah komunitas mabar Stardew Valley oleh <b>Jordan</b>.
 </p>
