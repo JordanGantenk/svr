@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVR | Stardew Valley Relay</title>
+  <style>
+    :root {
+      --bg: #ECE9E1;
+      --surface: #FAF8F4;
+      --surface-muted: #F1EDE4;
+      --surface-2: #EAE5DA;
+      --border: rgba(27, 33, 27, 0.12);
+      --border-strong: rgba(27, 33, 27, 0.24);
+      --ink: #171D18;
+      --ink-muted: #525D54;
+      --accent: #266649;
+      --accent-hover: #1E543C;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #DCEBE3;
+      --discord: #5865F2;
+      --discord-hover: #4752C4;
+      --warn: #9A5B13;
+      --warn-soft: #F6E9D3;
+      --danger: #A62F24;
+      --danger-soft: #F7E0DC;
+      --img-outline: oklch(0 0 0 / 0.1);
+      --shadow-card: 0 1px 2px rgba(23, 29, 24, 0.05), 0 4px 12px rgba(23, 29, 24, 0.04);
+      --shadow-overlay: 0 16px 38px rgba(23, 29, 24, 0.18), 0 3px 10px rgba(23, 29, 24, 0.1);
+      --radius-outer: 16px;
+      --radius-inner: 10px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111513;
+      --surface: #181E1B;
+      --surface-muted: #202824;
+      --surface-2: #242E29;
+      --border: rgba(236, 234, 227, 0.10);
+      --border-strong: rgba(236, 234, 227, 0.20);
+      --ink: #ECEAE3;
+      --ink-muted: #9BA79E;
+      --accent: #52B784;
+      --accent-hover: #64C694;
+      --accent-ink: #0B1610;
+      --accent-soft: rgba(82, 183, 132, 0.14);
+      --discord: #5865F2;
+      --discord-hover: #4752C4;
+      --warn: #E5A44D;
+      --warn-soft: rgba(229, 164, 77, 0.15);
+      --danger: #E87D74;
+      --danger-soft: rgba(232, 125, 116, 0.14);
+      --img-outline: oklch(1 0 0 / 0.1);
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.24);
+      --shadow-overlay: 0 18px 42px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button, [role="tab"], label[for], summary {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 18px 36px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      outline: 1px solid var(--img-outline);
+      outline-offset: -1px;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.86rem;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-ink);
+    }
+
+    .btn-discord {
+      background: var(--discord);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+      color: var(--danger);
+    }
+
+    .btn-icon {
+      min-width: 38px;
+      padding: 0 10px;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    @media (pointer: coarse) {
+      .btn, .btn-sm, .btn-icon, .tab-btn {
+        min-height: 44px;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) {
+        background: var(--surface-2);
+        border-color: var(--border-strong);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+      .btn-discord:hover:not(:disabled) {
+        background: var(--discord-hover);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #FFFFFF;
+      }
+      .filter-pill[aria-pressed="false"]:hover {
+        color: var(--ink);
+        border-color: var(--border-strong);
+      }
+      .world-item:hover {
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* User Chip */
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 3px 5px 3px 8px;
+      border-radius: var(--radius-inner);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .avatar-initial {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      outline: 1px solid var(--img-outline);
+      outline-offset: -1px;
+    }
+
+    .user-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Shared Cards & Dots */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: var(--radius-outer);
+      padding: 18px 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .state-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .state-dot[data-state="direct_p2p"],
+    .state-dot[data-state="relayed"],
+    .state-dot[data-state="online"] { background: var(--accent); }
+    .state-dot[data-state="handshaking"],
+    .state-dot[data-state="degraded"],
+    .state-dot[data-state="reconnecting"],
+    .state-dot[data-state="checking"] { background: var(--warn); }
+    .state-dot[data-state="error"],
+    .state-dot[data-state="offline"] { background: var(--danger); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      color: var(--accent);
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+      color: var(--warn);
+    }
+
+    .badge-vanilla {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+    }
+
+    .badge-mod {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+    }
+
+    .badge-device {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    /* Profile bar (Device + Game Mode) */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .profile-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profile-bar-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .seg-btn {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      min-height: 28px;
+      letter-spacing: 0.02em;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .seg-btn[data-game="MOD"][aria-pressed="true"] {
+      background: var(--warn);
+      color: #161108;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 11px 14px;
+      border-radius: var(--radius-inner);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    .callout-success {
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .callout-warn {
+      background: var(--warn-soft);
+      border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+      color: var(--warn);
+    }
+
+    .callout-danger {
+      background: var(--danger-soft);
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* Relay Status Strip (Lobby) */
+    .server-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      font-size: 0.88rem;
+    }
+
+    .server-strip-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-muted);
+    }
+
+    .server-strip-left strong {
+      color: var(--ink);
+    }
+
+    /* Lobby Grid */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .lobby-grid > .card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Segmented Tabs */
+    .tablist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    /* Privacy Selector */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .privacy-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      min-height: 66px;
+      transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .privacy-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .privacy-option strong {
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .privacy-option span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Forms & Inputs (unified dark & light) */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+      transition: border-color 140ms ease;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder,
+    .search-input::placeholder,
+    .nick-inline input::placeholder,
+    .chat-form input::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.72;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sub-box {
+      padding: 14px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* World Search & Filter Bar */
+    .world-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-wrap .search-input {
+      padding-left: 36px;
+    }
+
+    .world-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 4px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-height: 28px;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* World List */
+    .world-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .world-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      transition: border-color 140ms ease;
+    }
+
+    .world-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .world-name {
+      margin: 0 0 2px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .world-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .state-box {
+      padding: 24px 16px;
+      border-radius: var(--radius-inner);
+      border: 1px dashed var(--border-strong);
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .state-box p {
+      margin: 0;
+    }
+
+    /* Advanced Settings */
+    .advanced {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .advanced summary {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    /* === ROOM VIEW === */
+    .room-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .room-header-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .room-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-stats {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* User List Panel (matched height with Chat Panel) */
+    .peer-panel {
+      display: flex;
+      flex-direction: column;
+      height: 470px;
+      min-width: 0;
+    }
+
+    .nick-inline {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nick-inline input {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.86rem;
+    }
+
+    .peer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .peer-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .peer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .peer-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .peer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-left: 38px;
+    }
+
+    .peer-action-btn {
+      padding: 2px 9px;
+      min-height: 24px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    /* Chat Panel */
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 470px;
+      min-width: 0;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px;
+      border-radius: var(--radius-inner);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      padding: 20px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    .chat-bubble.mine {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+      align-self: flex-end;
+    }
+
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .chat-meta strong {
+      color: var(--ink);
+    }
+
+    .chat-text {
+      margin: 0;
+      font-size: 0.9rem;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 9px 12px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+    }
+
+    /* Full-width Room Links & Notes Card (Zero Dead Space) */
+    .room-links-card {
+      grid-column: 1 / -1;
+    }
+
+    .room-note-box {
+      padding: 11px 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .room-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      margin-bottom: 8px;
+    }
+
+    .room-link-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .room-link-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin: 0 0 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .room-link-url {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .room-link-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    textarea.note-input {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+    }
+
+    .room-links-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .whitelist-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin: 0;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 16, 13, 0.62);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-overlay);
+      border-radius: var(--radius-outer);
+      padding: 20px;
+      transform: scale(0.96);
+      transition: transform 190ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: var(--radius-inner);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-overlay);
+      z-index: 50;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 840px) {
+      .lobby-grid,
+      .room-grid {
+        grid-template-columns: 1fr;
+      }
+      .peer-panel {
+        height: auto;
+        max-height: 300px;
+      }
+      .chat-panel {
+        height: 430px;
+      }
+      .room-links-card {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .field-row,
+      .privacy-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-sep {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card, .toast, .btn, .privacy-option {
+        transition: opacity 150ms ease;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="data:image/png;base64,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" alt="Logo SVR" width="40" height="40">
+        </div>
+        <div>
+          <h1>SVR</h1>
+          <p>Stardew Valley Relay &middot; Mabar lintas PC &amp; HP</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-discord" id="discordLoginBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.1 14.1 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          Masuk dengan Discord
+        </button>
+
+        <div class="user-chip hidden" id="userChip">
+          <img class="avatar-img hidden" id="userAvatarImg" alt="Avatar Discord" referrerpolicy="no-referrer">
+          <span class="avatar-initial" id="userAvatar">P</span>
+          <span class="user-name" id="userName">Pemain</span>
+          <button type="button" class="btn btn-sm" id="logoutBtn">Keluar</button>
+        </div>
+
+        <button type="button" class="btn" id="openFeedbackBtn">Bug &amp; Saran</button>
+        <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="Ganti tema terang atau gelap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-danger" id="quitAppBtn">Tutup App</button>
+      </div>
+    </header>
+
+    <div class="callout callout-danger hidden" id="errorBanner" role="alert"></div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 1: LOBBY (Pilih Gabung atau Buka Room Host)      -->
+    <!-- ===================================================== -->
+    <main id="lobbyView">
+      <div class="server-strip">
+        <div class="server-strip-left">
+          <span class="state-dot" id="relayDot" data-state="checking"></span>
+          <strong id="relayNameText">Mengecek server otomatis...</strong>
+          <span id="relayMetaText"></span>
+        </div>
+        <button type="button" class="btn btn-sm" id="recheckServerBtn">Cek Ulang Server</button>
+      </div>
+      <div class="callout callout-warn hidden" id="updateBanner" style="margin-bottom: 12px;">
+        <span id="updateBannerText">Versi baru tersedia.</span>
+        <a class="btn btn-primary btn-sm" id="updateDownloadLink" href="#" target="_blank" rel="noopener noreferrer">Unduh Update</a>
+      </div>
+
+      <div class="lobby-grid">
+        <section class="card" aria-label="Gabung atau Buka Room">
+          <div class="profile-bar" aria-label="Pengenal perangkat dan jenis game">
+            <div class="profile-bar-group">
+              <span class="profile-bar-label">Device:</span>
+              <span class="badge badge-device" id="detectedDeviceBadge">DESKTOP</span>
+            </div>
+            <div class="profile-bar-group">
+              <span class="profile-bar-label">Jenis Game:</span>
+              <div class="seg-toggle" role="group" aria-label="Pilih jenis game">
+                <button type="button" class="seg-btn" id="btnGameVanilla" data-game="VANILLA" aria-pressed="true">VANILLA</button>
+                <button type="button" class="seg-btn" id="btnGameMod" data-game="MOD" aria-pressed="false">MOD</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tablist" role="tablist" aria-label="Pilih peran">
+            <button type="button" class="tab-btn" role="tab" id="tabGuest" aria-selected="true" aria-controls="panelGuest">Gabung ke Teman</button>
+            <button type="button" class="tab-btn" role="tab" id="tabHost" aria-selected="false" aria-controls="panelHost">Buka Room (Host)</button>
+          </div>
+
+          <form id="panelGuest" role="tabpanel" aria-labelledby="tabGuest">
+            <div class="field-row">
+              <div class="field">
+                <label for="guestRoomId">Room ID</label>
+                <input id="guestRoomId" type="number" min="1" required placeholder="Contoh: 1000">
+              </div>
+              <div class="field">
+                <label for="guestPassword">Password Room</label>
+                <input id="guestPassword" type="password" placeholder="Kosongkan jika terbuka">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Masuk ke Room</button>
+          </form>
+
+          <form id="panelHost" class="hidden" role="tabpanel" aria-labelledby="tabHost">
+            <div class="privacy-grid" role="group" aria-label="Jenis privasi room">
+              <button type="button" class="privacy-option" id="optPublic" aria-pressed="true">
+                <strong>Room Terbuka</strong>
+                <span>Langsung tampil di Daftar World Aktif</span>
+              </button>
+              <button type="button" class="privacy-option" id="optPrivate" aria-pressed="false">
+                <strong>Room Private</strong>
+                <span>Wajib Login Discord + password</span>
+              </button>
+            </div>
+
+            <div class="callout callout-warn hidden" id="privateAuthGate">
+              <span>Masuk dengan Discord dulu untuk membuka Room Private.</span>
+              <button type="button" class="btn btn-discord" id="gateLoginBtn">Masuk dengan Discord</button>
+            </div>
+
+            <div class="field">
+              <label for="hostPassword" id="hostPasswordLabel">Password Room (opsional)</label>
+              <input id="hostPassword" type="password" placeholder="Kosongkan jika tanpa password">
+            </div>
+
+            <div id="publicPublishWrap">
+              <div class="sub-box" id="publishFields">
+                <div class="field">
+                  <label for="hostWorldName">Nama World</label>
+                  <input id="hostWorldName" type="text" maxlength="64" placeholder="Contoh: Kebun Santai" required>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="hostNick">Nama Host</label>
+                    <input id="hostNick" type="text" maxlength="32" placeholder="Nama panggilan kamu" required>
+                  </div>
+                  <div class="field">
+                    <label for="hostRegion">Region</label>
+                    <select id="hostRegion">
+                      <option value="ID">Indonesia (ID)</option>
+                      <option value="SG">Singapura (SG)</option>
+                      <option value="MY">Malaysia (MY)</option>
+                      <option value="GLOBAL">Global</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="hostGameVersion">Versi Game (opsional)</label>
+                    <input id="hostGameVersion" type="text" maxlength="20" placeholder="Contoh: v1.6.15">
+                  </div>
+                  <div class="field">
+                    <label for="hostSeasonDay">Musim / Hari (opsional)</label>
+                    <input id="hostSeasonDay" type="text" maxlength="32" placeholder="Contoh: Y1 Spring 12">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="startHostBtn" style="width:100%;">Buka Room sebagai Host</button>
+          </form>
+
+          <details class="advanced hidden" aria-hidden="true">
+            <summary>Pengaturan Lanjutan (Server &amp; Port)</summary>
+            <div class="sub-box">
+              <div class="field">
+                <label for="controlApiInput">Alamat Control Plane (HTTP)</label>
+                <input id="controlApiInput" type="url" value="https://svr.nyvora.my.id">
+              </div>
+              <div class="field">
+                <label for="relayUdpInput">Alamat Server Relay (UDP)</label>
+                <input id="relayUdpInput" type="text" value="160.19.167.234:10475">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="supabaseUrlInput">Supabase URL</label>
+                  <input id="supabaseUrlInput" type="url" placeholder="Otomatis dari server">
+                </div>
+                <div class="field">
+                  <label for="supabaseAnonInput">Supabase Anon Key</label>
+                  <input id="supabaseAnonInput" type="password" placeholder="Otomatis dari server">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="guestListen">Port LAN Guest</label>
+                  <input id="guestListen" type="text" value="127.0.0.1:24642">
+                </div>
+                <div class="field">
+                  <label for="hostGameAddr">Port Stardew Host</label>
+                  <input id="hostGameAddr" type="text" value="127.0.0.1:24642">
+                </div>
+              </div>
+              <button type="button" class="btn" id="applyCustomBtn" style="width:100%;">Simpan &amp; Cek Ulang Server</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card" aria-label="Daftar world publik aktif">
+          <div class="card-head">
+            <h2>Daftar World Aktif</h2>
+            <button type="button" class="btn btn-sm" id="refreshWorldsBtn">Muat Ulang</button>
+          </div>
+          <div class="world-filters" aria-label="Filter daftar world">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="worldSearchInput" class="search-input" type="search" placeholder="Cari nama world, host, atau Room ID...">
+            </div>
+            <div class="world-filter-row">
+              <button type="button" class="filter-pill" data-filter-game="ALL" aria-pressed="true">Semua Mode</button>
+              <button type="button" class="filter-pill" data-filter-game="VANILLA" aria-pressed="false">Vanilla</button>
+              <button type="button" class="filter-pill" data-filter-game="MOD" aria-pressed="false">Mod</button>
+              <span class="filter-sep" aria-hidden="true"></span>
+              <button type="button" class="filter-pill" data-filter-device="ALL" aria-pressed="true">Semua Perangkat</button>
+              <button type="button" class="filter-pill" data-filter-device="DESKTOP" aria-pressed="false">Desktop</button>
+              <button type="button" class="filter-pill" data-filter-device="HP" aria-pressed="false">HP</button>
+            </div>
+          </div>
+          <div id="worldsContainer" class="world-list" aria-live="polite">
+            <div class="state-box"><p>Menunggu deteksi server relay...</p></div>
+          </div>
+          <p class="hint" style="margin-top:12px;">
+            Jumlah perangkat dihitung dari koneksi aktif di relay.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 2: UI ROOM (Hanya List Pengguna + Chat 2 Jenis)  -->
+    <!-- ===================================================== -->
+    <main id="roomView" class="hidden" aria-label="Ruang Room Aktif">
+      <div class="room-header">
+        <div class="room-header-info">
+          <span class="state-dot" id="roomStateDot" data-state="relayed"></span>
+          <h2 class="room-title" id="roomTitleText">Room #-</h2>
+          <span class="badge badge-accent" id="roomRoleBadge">Host</span>
+          <span class="badge badge-warn hidden" id="roomLockBadge">Terkunci</span>
+          <span class="badge hidden" id="roomVersionBadge"></span>
+          <span class="room-stats" id="roomStatsText">Ping -</span>
+        </div>
+        <div class="room-header-actions">
+          <button type="button" class="btn btn-sm" id="soundToggleBtn" aria-pressed="true">Suara: Aktif</button>
+          <button type="button" class="btn btn-sm" id="copyRoomBtn">Salin Room ID</button>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="copyLanBtn">Salin 127.0.0.1</button>
+          <button type="button" class="btn btn-danger btn-sm" id="leaveRoomBtn">Keluar Room</button>
+        </div>
+      </div>
+
+      <div class="callout callout-success hidden" id="guestLanNotice">
+        <span>Buka Stardew Valley, pilih <strong>Co-op &gt; Join LAN Game</strong>, lalu masukkan <strong id="lanTargetText">127.0.0.1</strong></span>
+      </div>
+
+      <div class="room-grid">
+        <!-- Kiri: List Pengguna -->
+        <section class="card peer-panel" aria-label="Daftar pengguna di room">
+          <div class="card-head">
+            <h2>Daftar Pengguna</h2>
+            <span class="badge" id="peerCountBadge">0/8</span>
+          </div>
+
+          <form class="nick-inline" id="nicknameForm">
+            <input id="myNicknameInput" type="text" maxlength="32" placeholder="Nama kamu di room...">
+            <button type="submit" class="btn btn-sm">Simpan</button>
+          </form>
+
+          <ul class="peer-list" id="peerList" aria-live="polite">
+            <li class="state-box"><p>Memuat daftar pengguna...</p></li>
+          </ul>
+        </section>
+
+        <!-- Kanan: Chat Room (Auto hapus 24 jam) -->
+        <section class="card chat-panel" aria-label="Chat Room">
+          <div class="card-head">
+            <h2>Chat Room</h2>
+            <span class="badge">Auto hapus 24 jam</span>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" aria-live="polite">
+            <div class="chat-empty">Belum ada pesan di Chat Room. Mulai percakapan di bawah.</div>
+          </div>
+
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="Ketik pesan ke Chat Room...">
+            <button type="submit" class="btn btn-primary" id="chatSendBtn">Kirim</button>
+          </form>
+        </section>
+
+        <!-- Bawah Penuh: Link Discord & Mod -->
+        <section class="card room-links-card" aria-label="Link Discord dan Sharing Mod">
+          <div class="card-head">
+            <h2>Link Discord &amp; Mod</h2>
+            <span class="badge">Tautan Aman</span>
+          </div>
+
+          <div id="roomLinksDisplay">
+            <div class="state-box"><p>Belum ada link Discord, Mod, atau catatan dari Host.</p></div>
+          </div>
+
+          <form id="roomLinksForm" class="hidden" style="margin-top: 12px;">
+            <div class="field-row">
+              <div class="field">
+                <label for="roomDiscordUrl">Link Discord (opsional)</label>
+                <input id="roomDiscordUrl" type="url" maxlength="300" placeholder="https://discord.gg/...">
+              </div>
+              <div class="field">
+                <label for="roomModUrl">Link Mod / File Upload (opsional)</label>
+                <input id="roomModUrl" type="url" maxlength="300" placeholder="https://vikingfile.com/... atau https://file.kiwi/...">
+              </div>
+            </div>
+            <div class="field">
+              <label for="roomNoteInput">Catatan Singkat Room / Daftar Mod (opsional)</label>
+              <textarea id="roomNoteInput" class="note-input" maxlength="200" placeholder="Contoh: Wajib SMAPI 4.x + SVE. Jangan pakai mod shader."></textarea>
+            </div>
+            <div class="room-links-form-footer">
+              <p class="whitelist-note" id="allowedDomainsText">
+                Domain diizinkan (HTTPS): discord.gg, discord.com, nexusmods.com, moddrop.com, curseforge.com, github.com, drive.google.com, mediafire.com, mega.nz, pixeldrain.com, gofile.io, dropbox.com, onedrive.live.com, vikingfile.com, easyfileupload.io, file.kiwi
+              </p>
+              <button type="submit" class="btn btn-primary btn-sm">Simpan Link &amp; Catatan</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Bug & Saran -->
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2 id="feedbackTitle">Kirim Bug atau Saran</h2>
+        <button type="button" class="btn btn-icon" id="closeFeedbackBtn" aria-label="Tutup dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="feedbackForm">
+        <div class="field-row">
+          <div class="field">
+            <label for="fbKind">Kategori</label>
+            <select id="fbKind">
+              <option value="bug">Laporan Bug</option>
+              <option value="suggestion">Saran Fitur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fbNick">Nickname (opsional)</label>
+            <input id="fbNick" type="text" maxlength="32" placeholder="Nama kamu">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fbMessage">Detail Pesan</label>
+          <textarea id="fbMessage" required minlength="5" maxlength="1000" placeholder="Jelaskan kendala atau saran kamu (min 5 karakter)..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancelFeedbackBtn">Batal</button>
+          <button type="submit" class="btn btn-primary" id="submitFeedbackBtn">Kirim Laporan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // Hapus otomatis setelah 24 jam
+
+    const state = {
+      snapshot: null,
+      authUser: null,
+      isPrivate: false,
+      activeApi: "",
+      activeUdp: "",
+      supabaseUrl: localStorage.getItem("sv-mesh-sb-url") || "",
+      supabaseAnonKey: localStorage.getItem("sv-mesh-sb-anon") || "",
+      myNickname: localStorage.getItem("sv-mesh-nickname") || "",
+      myGameType: (localStorage.getItem("sv-mesh-game-type") === "MOD" ? "MOD" : "VANILLA"),
+      myDevice: (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "HP" : "DESKTOP"),
+      nicknameSyncedKey: "",
+      lastRoomId: 0,
+      currentRoomId: null,
+      roomMessages: [],
+      roomLinksKey: "",
+      worldsCache: [],
+      worldFilterGame: "ALL",
+      worldFilterDevice: "ALL",
+      worldSearchQuery: "",
+      allowedLinkDomains: [
+        "discord.gg", "discord.com", "nexusmods.com", "moddrop.com",
+        "curseforge.com", "github.com", "drive.google.com", "mediafire.com",
+        "mega.nz", "pixeldrain.com", "gofile.io", "dropbox.com",
+        "onedrive.live.com", "vikingfile.com", "easyfileupload.io", "file.kiwi"
+      ],
+      soundEnabled: localStorage.getItem("sv-mesh-sound") !== "0",
+      lastPeerCount: null,
+      lastConnState: null,
+      toastTimer: null,
+    };
+
+    const els = {
+      root: document.documentElement,
+      themeToggleBtn: document.getElementById("themeToggleBtn"),
+      quitAppBtn: document.getElementById("quitAppBtn"),
+      discordLoginBtn: document.getElementById("discordLoginBtn"),
+      gateLoginBtn: document.getElementById("gateLoginBtn"),
+      userChip: document.getElementById("userChip"),
+      userAvatarImg: document.getElementById("userAvatarImg"),
+      userAvatar: document.getElementById("userAvatar"),
+      userName: document.getElementById("userName"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      openFeedbackBtn: document.getElementById("openFeedbackBtn"),
+      closeFeedbackBtn: document.getElementById("closeFeedbackBtn"),
+      cancelFeedbackBtn: document.getElementById("cancelFeedbackBtn"),
+      feedbackModal: document.getElementById("feedbackModal"),
+      feedbackForm: document.getElementById("feedbackForm"),
+      errorBanner: document.getElementById("errorBanner"),
+
+      // Views
+      lobbyView: document.getElementById("lobbyView"),
+      roomView: document.getElementById("roomView"),
+
+      // Lobby elements
+      relayDot: document.getElementById("relayDot"),
+      relayNameText: document.getElementById("relayNameText"),
+      relayMetaText: document.getElementById("relayMetaText"),
+      recheckServerBtn: document.getElementById("recheckServerBtn"),
+      applyCustomBtn: document.getElementById("applyCustomBtn"),
+      controlApiInput: document.getElementById("controlApiInput"),
+      relayUdpInput: document.getElementById("relayUdpInput"),
+      supabaseUrlInput: document.getElementById("supabaseUrlInput"),
+      supabaseAnonInput: document.getElementById("supabaseAnonInput"),
+      detectedDeviceBadge: document.getElementById("detectedDeviceBadge"),
+      btnGameVanilla: document.getElementById("btnGameVanilla"),
+      btnGameMod: document.getElementById("btnGameMod"),
+      tabGuest: document.getElementById("tabGuest"),
+      tabHost: document.getElementById("tabHost"),
+      panelGuest: document.getElementById("panelGuest"),
+      panelHost: document.getElementById("panelHost"),
+      optPublic: document.getElementById("optPublic"),
+      optPrivate: document.getElementById("optPrivate"),
+      privateAuthGate: document.getElementById("privateAuthGate"),
+      hostPassword: document.getElementById("hostPassword"),
+      hostPasswordLabel: document.getElementById("hostPasswordLabel"),
+      publicPublishWrap: document.getElementById("publicPublishWrap"),
+      publishFields: document.getElementById("publishFields"),
+      hostWorldName: document.getElementById("hostWorldName"),
+      hostNick: document.getElementById("hostNick"),
+      startHostBtn: document.getElementById("startHostBtn"),
+      refreshWorldsBtn: document.getElementById("refreshWorldsBtn"),
+      worldsContainer: document.getElementById("worldsContainer"),
+
+      // Room View elements
+      roomStateDot: document.getElementById("roomStateDot"),
+      roomTitleText: document.getElementById("roomTitleText"),
+      roomRoleBadge: document.getElementById("roomRoleBadge"),
+      roomLockBadge: document.getElementById("roomLockBadge"),
+      roomStatsText: document.getElementById("roomStatsText"),
+      copyRoomBtn: document.getElementById("copyRoomBtn"),
+      copyLanBtn: document.getElementById("copyLanBtn"),
+      leaveRoomBtn: document.getElementById("leaveRoomBtn"),
+      guestLanNotice: document.getElementById("guestLanNotice"),
+      lanTargetText: document.getElementById("lanTargetText"),
+      peerCountBadge: document.getElementById("peerCountBadge"),
+      nicknameForm: document.getElementById("nicknameForm"),
+      myNicknameInput: document.getElementById("myNicknameInput"),
+      peerList: document.getElementById("peerList"),
+      roomLinksDisplay: document.getElementById("roomLinksDisplay"),
+      roomLinksForm: document.getElementById("roomLinksForm"),
+      roomDiscordUrl: document.getElementById("roomDiscordUrl"),
+      roomModUrl: document.getElementById("roomModUrl"),
+      roomNoteInput: document.getElementById("roomNoteInput"),
+      roomVersionBadge: document.getElementById("roomVersionBadge"),
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      updateBanner: document.getElementById("updateBanner"),
+      updateBannerText: document.getElementById("updateBannerText"),
+      updateDownloadLink: document.getElementById("updateDownloadLink"),
+      hostGameVersion: document.getElementById("hostGameVersion"),
+      hostSeasonDay: document.getElementById("hostSeasonDay"),
+      worldSearchInput: document.getElementById("worldSearchInput"),
+      allowedDomainsText: document.getElementById("allowedDomainsText"),
+      chatMessages: document.getElementById("chatMessages"),
+      chatForm: document.getElementById("chatForm"),
+      chatInput: document.getElementById("chatInput"),
+      chatSendBtn: document.getElementById("chatSendBtn"),
+
+      toast: document.getElementById("toast"),
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("visible");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        els.toast.classList.remove("visible");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatTime(ms) {
+      const d = new Date(ms || Date.now());
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getEffectiveNickname() {
+      if (state.myNickname.trim()) return state.myNickname.trim();
+      if (state.authUser && state.authUser.display_name) return state.authUser.display_name;
+      if (state.snapshot && state.snapshot.mode === "host") return "Host";
+      return "Pemain";
+    }
+
+    // Cache chat lokal 24 jam (otomatis terhapus 100% setelah 24 jam)
+    function loadChatCache(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const cutoff = Date.now() - CHAT_TTL_MS;
+        return parsed.filter((m) => m && typeof m.sent_at_ms === "number" && m.sent_at_ms >= cutoff).slice(-200);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveChatCache(key, list) {
+      try {
+        const cutoff = Date.now() - CHAT_TTL_MS;
+        const trimmed = list.filter((m) => m && m.sent_at_ms >= cutoff).slice(-200);
+        if (trimmed.length === 0) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(trimmed));
+        }
+      } catch (_) {}
+    }
+
+    function purgeAllExpiredChatStorage() {
+      try {
+        const cutoff = Date.now() - CHAT_TTL_MS;
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("sv-mesh-chat-")) keys.push(k);
+        }
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) {
+            localStorage.removeItem(k);
+            continue;
+          }
+          try {
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) {
+              localStorage.removeItem(k);
+              continue;
+            }
+            const kept = arr.filter((m) => m && typeof m.sent_at_ms === "number" && m.sent_at_ms >= cutoff);
+            if (kept.length === 0) {
+              localStorage.removeItem(k);
+            } else if (kept.length !== arr.length) {
+              localStorage.setItem(k, JSON.stringify(kept));
+            }
+          } catch (_) {
+            localStorage.removeItem(k);
+          }
+        }
+        state.roomMessages = state.roomMessages.filter((m) => m && m.sent_at_ms >= cutoff);
+      } catch (_) {}
+    }
+
+    // Theme
+    const savedTheme = localStorage.getItem("sv-mesh-theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      els.root.setAttribute("data-theme", savedTheme);
+    }
+    els.themeToggleBtn.addEventListener("click", () => {
+      const next = els.root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      els.root.setAttribute("data-theme", next);
+      localStorage.setItem("sv-mesh-theme", next);
+    });
+
+    // Lobby tabs
+    function switchMode(mode) {
+      const isGuest = mode === "guest";
+      els.tabGuest.setAttribute("aria-selected", String(isGuest));
+      els.tabHost.setAttribute("aria-selected", String(!isGuest));
+      els.panelGuest.classList.toggle("hidden", !isGuest);
+      els.panelHost.classList.toggle("hidden", isGuest);
+    }
+    els.tabGuest.addEventListener("click", () => switchMode("guest"));
+    els.tabHost.addEventListener("click", () => switchMode("host"));
+
+    // Auto-detect device & VANILLA/MOD selector
+    els.detectedDeviceBadge.textContent = state.myDevice;
+    function setGameType(type) {
+      state.myGameType = type === "MOD" ? "MOD" : "VANILLA";
+      localStorage.setItem("sv-mesh-game-type", state.myGameType);
+      els.btnGameVanilla.setAttribute("aria-pressed", String(state.myGameType === "VANILLA"));
+      els.btnGameMod.setAttribute("aria-pressed", String(state.myGameType === "MOD"));
+      state.nicknameSyncedKey = "";
+      syncMyNickname();
+    }
+    els.btnGameVanilla.addEventListener("click", () => setGameType("VANILLA"));
+    els.btnGameMod.addEventListener("click", () => setGameType("MOD"));
+    setGameType(state.myGameType);
+
+    // Privacy selector
+    function setPrivacy(isPrivate) {
+      state.isPrivate = isPrivate;
+      els.optPublic.setAttribute("aria-pressed", String(!isPrivate));
+      els.optPrivate.setAttribute("aria-pressed", String(isPrivate));
+      els.publicPublishWrap.classList.toggle("hidden", isPrivate);
+      els.hostPasswordLabel.textContent = isPrivate
+        ? "Password Room Private (wajib, min 4 karakter)"
+        : "Password Room (opsional)";
+      els.hostPassword.placeholder = isPrivate
+        ? "Buat password untuk teman kamu"
+        : "Kosongkan jika tanpa password";
+      els.hostPassword.required = isPrivate;
+      els.hostWorldName.required = !isPrivate;
+      els.hostNick.required = !isPrivate;
+      updateAuthUI();
+    }
+    els.optPublic.addEventListener("click", () => setPrivacy(false));
+    els.optPrivate.addEventListener("click", () => setPrivacy(true));
+
+
+    // Notifikasi Suara Ringan (Web Audio API, tanpa file audio eksternal)
+    const CURRENT_CLIENT_VERSION = "0.6.0";
+    function playChime(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (kind === "join") {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+        } else if (kind === "leave") {
+          osc.frequency.setValueAtTime(493.88, now);
+          osc.frequency.exponentialRampToValueAtTime(349.23, now + 0.14);
+        } else {
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+        }
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 350);
+      } catch (_) {}
+    }
+
+    function updateSoundButton() {
+      els.soundToggleBtn.textContent = state.soundEnabled ? "Suara: Aktif" : "Suara: Bisu";
+      els.soundToggleBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+    }
+    updateSoundButton();
+    els.soundToggleBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem("sv-mesh-sound", state.soundEnabled ? "1" : "0");
+      updateSoundButton();
+      if (state.soundEnabled) playChime("join");
+    });
+
+    function compareSemver(a, b) {
+      const pa = String(a || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+      const pb = String(b || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+        if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+      }
+      return 0;
+    }
+
+    function checkClientUpdate(latestVersion, downloadUrl) {
+      if (!latestVersion || !downloadUrl) return;
+      if (compareSemver(latestVersion, CURRENT_CLIENT_VERSION) > 0) {
+        els.updateBannerText.textContent = `Versi baru v${latestVersion.replace(/^v/i, "")} tersedia (kamu pakai v${CURRENT_CLIENT_VERSION}).`;
+        els.updateDownloadLink.href = downloadUrl;
+        els.updateBanner.classList.remove("hidden");
+      }
+    }
+
+    async function checkLocalPortBeforeStart(addr) {
+      try {
+        const res = await fetch(`/local/port-check?addr=${encodeURIComponent(addr)}`);
+        const data = await res.json();
+        if (data && data.ok && data.available === false) {
+          showToast(data.message);
+          return data;
+        }
+      } catch (_) {}
+      return { ok: true, available: true };
+    }
+
+    // Auth Discord
+    function updateAuthUI() {
+      const loggedIn = Boolean(state.authUser);
+      els.discordLoginBtn.classList.toggle("hidden", loggedIn);
+      els.userChip.classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        const name = state.authUser.display_name || "Pemain";
+        els.userName.textContent = name;
+        els.userAvatar.textContent = name.charAt(0).toUpperCase();
+        if (state.authUser.avatar_url) {
+          els.userAvatarImg.src = state.authUser.avatar_url;
+          els.userAvatarImg.classList.remove("hidden");
+          els.userAvatar.classList.add("hidden");
+          els.userAvatarImg.onerror = () => {
+            els.userAvatarImg.classList.add("hidden");
+            els.userAvatar.classList.remove("hidden");
+          };
+        } else {
+          els.userAvatarImg.classList.add("hidden");
+          els.userAvatar.classList.remove("hidden");
+        }
+        if (!state.myNickname) {
+          state.myNickname = name;
+          els.myNicknameInput.value = name;
+        }
+        const hostNickInput = document.getElementById("hostNick");
+        if (!hostNickInput.value) hostNickInput.value = name;
+      }
+      const needGate = state.isPrivate && !loggedIn;
+      els.privateAuthGate.classList.toggle("hidden", !needGate);
+      els.startHostBtn.disabled = needGate;
+    }
+
+    function startDiscordLogin() {
+      const sbUrl = (els.supabaseUrlInput.value.trim() || state.supabaseUrl).replace(/\/$/, "");
+      const sbAnon = els.supabaseAnonInput.value.trim() || state.supabaseAnonKey;
+      if (!sbUrl || !sbAnon) {
+        showToast("Server Supabase belum terdeteksi. Klik Cek Ulang Server dulu.");
+        return;
+      }
+      localStorage.setItem("sv-mesh-sb-url", sbUrl);
+      localStorage.setItem("sv-mesh-sb-anon", sbAnon);
+      const redirectTo = `${window.location.origin}/`;
+      window.location.href = `${sbUrl}/auth/v1/authorize?provider=discord&redirect_to=${encodeURIComponent(redirectTo)}`;
+    }
+    els.discordLoginBtn.addEventListener("click", startDiscordLogin);
+    els.gateLoginBtn.addEventListener("click", startDiscordLogin);
+
+    els.logoutBtn.addEventListener("click", async () => {
+      localStorage.removeItem("sv-mesh-access-token");
+      state.authUser = null;
+      await fetch("/local/auth/logout", { method: "POST" });
+      updateAuthUI();
+      showToast("Berhasil keluar dari akun Discord.");
+    });
+
+    async function verifyTokenWithBackend(accessToken) {
+      const sbUrl = (els.supabaseUrlInput.value.trim() || state.supabaseUrl).replace(/\/$/, "");
+      const sbAnon = els.supabaseAnonInput.value.trim() || state.supabaseAnonKey;
+      if (!sbUrl || !sbAnon || !accessToken) return;
+      try {
+        const res = await fetch("/local/auth/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            supabase_url: sbUrl,
+            supabase_anon_key: sbAnon,
+            access_token: accessToken,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          state.authUser = data.user;
+          localStorage.setItem("sv-mesh-access-token", accessToken);
+          updateAuthUI();
+          showToast(data.message);
+        } else {
+          localStorage.removeItem("sv-mesh-access-token");
+        }
+      } catch (_) {}
+    }
+
+    async function checkAuthOnBoot() {
+      if (window.location.hash && window.location.hash.includes("access_token=")) {
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        const token = params.get("access_token");
+        history.replaceState(null, "", window.location.pathname);
+        if (token) {
+          await verifyTokenWithBackend(token);
+          return;
+        }
+      }
+      try {
+        const res = await fetch("/local/auth/status");
+        const data = await res.json();
+        if (data.logged_in && data.user) {
+          state.authUser = data.user;
+          updateAuthUI();
+          return;
+        }
+      } catch (_) {}
+      const savedToken = localStorage.getItem("sv-mesh-access-token");
+      if (savedToken && state.supabaseUrl && state.supabaseAnonKey) {
+        await verifyTokenWithBackend(savedToken);
+      }
+    }
+
+    // Modal Feedback
+    function openModal() {
+      els.feedbackModal.classList.add("open");
+      els.feedbackModal.setAttribute("aria-hidden", "false");
+      document.getElementById("fbMessage").focus();
+    }
+    function closeModal() {
+      els.feedbackModal.classList.remove("open");
+      els.feedbackModal.setAttribute("aria-hidden", "true");
+    }
+    els.openFeedbackBtn.addEventListener("click", openModal);
+    els.closeFeedbackBtn.addEventListener("click", closeModal);
+    els.cancelFeedbackBtn.addEventListener("click", closeModal);
+    els.feedbackModal.addEventListener("click", (e) => {
+      if (e.target === els.feedbackModal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && els.feedbackModal.classList.contains("open")) closeModal();
+    });
+
+    // Server Auto-Discover
+    async function discoverServer(customApi) {
+      els.relayDot.setAttribute("data-state", "checking");
+      els.relayNameText.textContent = "Mengecek server otomatis...";
+      els.relayMetaText.textContent = "";
+      const query = customApi ? `?custom_api=${encodeURIComponent(customApi)}` : "";
+      try {
+        const res = await fetch(`/local/discover${query}`);
+        const data = await res.json();
+        if (data.selected) {
+          const s = data.selected;
+          state.activeApi = s.api_url;
+          state.activeUdp = s.relay_udp_endpoint;
+          checkClientUpdate(s.latest_client_version, s.client_download_url);
+          els.controlApiInput.value = s.api_url;
+          els.relayUdpInput.value = s.relay_udp_endpoint;
+          if (s.supabase_url && s.supabase_anon_key) {
+            state.supabaseUrl = s.supabase_url;
+            state.supabaseAnonKey = s.supabase_anon_key;
+            els.supabaseUrlInput.value = s.supabase_url;
+            els.supabaseAnonInput.value = s.supabase_anon_key;
+            localStorage.setItem("sv-mesh-sb-url", s.supabase_url);
+            localStorage.setItem("sv-mesh-sb-anon", s.supabase_anon_key);
+          }
+          els.relayDot.setAttribute("data-state", "online");
+          els.relayNameText.textContent = s.server_name;
+          const ms = typeof s.latency_ms === "number" ? `${s.latency_ms.toFixed(0)} ms` : "-";
+          els.relayMetaText.textContent = `Respon ${ms}, ${s.active_rooms} room aktif`;
+          loadWorlds();
+        } else {
+          els.relayDot.setAttribute("data-state", "offline");
+          els.relayNameText.textContent = "Server relay tidak merespons";
+          els.relayMetaText.textContent = "Cek koneksi atau Pengaturan Lanjutan";
+        }
+      } catch (_) {
+        els.relayDot.setAttribute("data-state", "offline");
+        els.relayNameText.textContent = "Gagal mengecek server";
+      }
+      await checkAuthOnBoot();
+    }
+
+    els.recheckServerBtn.addEventListener("click", () => {
+      purgeAllExpiredChatStorage();
+    setInterval(purgeAllExpiredChatStorage, 60000);
+    discoverServer(localStorage.getItem("sv-mesh-custom-api"));
+    });
+    els.applyCustomBtn.addEventListener("click", () => {
+      const customApi = els.controlApiInput.value.trim();
+      localStorage.setItem("sv-mesh-custom-api", customApi);
+      discoverServer(customApi);
+      showToast("Pengaturan disimpan.");
+    });
+
+    // Worlds list
+    async function loadWorlds() {
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!api) return;
+      try {
+        const res = await fetch(`/local/worlds?api=${encodeURIComponent(api)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          els.worldsContainer.innerHTML = `<div class="state-box"><p>${escapeHtml(data.error || "Gagal memuat daftar world.")}</p></div>`;
+          return;
+        }
+        state.worldsCache = Array.isArray(data) ? data : [];
+        renderFilteredWorlds();
+      } catch (_) {}
+    }
+    els.refreshWorldsBtn.addEventListener("click", loadWorlds);
+
+    // Start Host / Guest
+    els.panelGuest.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        relay_addr: els.relayUdpInput.value.trim() || state.activeUdp,
+        room_id: Number(document.getElementById("guestRoomId").value),
+        listen_addr: document.getElementById("guestListen").value.trim(),
+        password: document.getElementById("guestPassword").value,
+      };
+      await checkLocalPortBeforeStart(body.listen_addr);
+      const res = await fetch("/local/guest/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      showToast(data.message);
+      pollStatus();
+    });
+
+    els.panelHost.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const publish = !state.isPrivate;
+      const worldName = els.hostWorldName.value.trim();
+      const hostNick = els.hostNick.value.trim();
+      if (publish && worldName.length < 2) {
+        showToast("Isi Nama World minimal 2 karakter.");
+        els.hostWorldName.focus();
+        return;
+      }
+      if (publish && hostNick.length < 2) {
+        showToast("Isi Nama Host minimal 2 karakter.");
+        els.hostNick.focus();
+        return;
+      }
+      if (hostNick) {
+        state.myNickname = hostNick;
+        localStorage.setItem("sv-mesh-nickname", hostNick);
+        els.myNicknameInput.value = hostNick;
+      }
+      const body = {
+        relay_addr: els.relayUdpInput.value.trim() || state.activeUdp,
+        game_addr: document.getElementById("hostGameAddr").value.trim(),
+        password: els.hostPassword.value,
+        is_private: state.isPrivate,
+        publish_public: publish,
+        control_api: publish ? (els.controlApiInput.value.trim() || state.activeApi) : null,
+        world_name: publish ? worldName : null,
+        host_nickname: publish ? hostNick : null,
+        region_code: publish ? document.getElementById("hostRegion").value : null,
+        game_type: state.myGameType,
+        host_device: state.myDevice,
+        game_version: els.hostGameVersion.value.trim() || null,
+        season_day: els.hostSeasonDay.value.trim() || null,
+      };
+      const res = await fetch("/local/host/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      showToast(data.message);
+      pollStatus();
+    });
+
+
+    function renderFilteredWorlds() {
+      const q = (state.worldSearchQuery || "").trim().toLowerCase();
+      const fg = state.worldFilterGame;
+      const fd = state.worldFilterDevice;
+      const all = state.worldsCache || [];
+
+      const filtered = all.filter((w) => {
+        const gType = (w.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA";
+        const hDev = (w.host_device || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP";
+        if (fg !== "ALL" && gType !== fg) return false;
+        if (fd !== "ALL" && hDev !== fd) return false;
+        if (q) {
+          const hay = `${w.world_name || ""} ${w.host_nickname || ""} ${w.room_id || ""} ${w.game_version || ""} ${w.season_day || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (all.length === 0) {
+        els.worldsContainer.innerHTML = `
+          <div class="state-box">
+            <p>Belum ada world publik aktif saat ini.</p>
+            <button type="button" class="btn btn-sm" id="emptyHostBtn">Buka Room Sendiri</button>
+          </div>`;
+        document.getElementById("emptyHostBtn").addEventListener("click", () => {
+          switchMode("host");
+          setPrivacy(false);
+        });
+        return;
+      }
+
+      if (filtered.length === 0) {
+        els.worldsContainer.innerHTML = `<div class="state-box"><p>Tidak ada world yang cocok dengan filter pencarian.</p></div>`;
+        return;
+      }
+
+      els.worldsContainer.innerHTML = "";
+      for (const w of filtered) {
+        const gType = (w.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA";
+        const hDev = (w.host_device || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP";
+        const gClass = gType === "MOD" ? "badge-mod" : "badge-vanilla";
+        const modMismatch = gType === "MOD" && hDev !== state.myDevice;
+        const item = document.createElement("div");
+        item.className = "world-item";
+        item.innerHTML = `
+          <div>
+            <div class="world-badges">
+              <span class="badge ${gClass}">${gType}</span>
+              <span class="badge badge-device">${hDev}</span>
+              ${w.game_version ? `<span class="badge">${escapeHtml(w.game_version)}</span>` : ""}
+              ${w.season_day ? `<span class="badge">${escapeHtml(w.season_day)}</span>` : ""}
+              ${w.is_locked ? '<span class="badge">Terkunci</span>' : ""}
+            </div>
+            <p class="world-name">${escapeHtml(w.world_name)}</p>
+            <div class="world-meta">
+              <span>Host: ${escapeHtml(w.host_nickname)}</span>
+              <span>Room #${w.room_id}</span>
+              <span>${w.connected_devices}/${w.max_devices} perangkat</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm">Masuk Room</button>
+        `;
+        item.querySelector("button").addEventListener("click", () => {
+          switchMode("guest");
+          els.relayUdpInput.value = w.relay_endpoint;
+          state.activeUdp = w.relay_endpoint;
+          document.getElementById("guestRoomId").value = w.room_id;
+          if (modMismatch) {
+            showToast(`Peringatan: Room #${w.room_id} memakai MOD (${hDev}), sedangkan perangkatmu ${state.myDevice}. SMAPI HP dan Desktop rawan tidak cocok.`);
+            return;
+          }
+          if (w.is_locked) {
+            document.getElementById("guestPassword").focus();
+            showToast(`Room #${w.room_id} dipilih. Masukkan password.`);
+          } else {
+            document.getElementById("guestPassword").value = "";
+            showToast(`Room #${w.room_id} dipilih. Klik Masuk ke Room.`);
+          }
+        });
+        els.worldsContainer.appendChild(item);
+      }
+    }
+
+    els.worldSearchInput.addEventListener("input", (e) => {
+      state.worldSearchQuery = e.target.value;
+      renderFilteredWorlds();
+    });
+    document.querySelectorAll("[data-filter-game]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.worldFilterGame = btn.dataset.filterGame;
+        document.querySelectorAll("[data-filter-game]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        renderFilteredWorlds();
+      });
+    });
+    document.querySelectorAll("[data-filter-device]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.worldFilterDevice = btn.dataset.filterDevice;
+        document.querySelectorAll("[data-filter-device]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        renderFilteredWorlds();
+      });
+    });
+
+    // Room View: Nickname sync & Peer List
+    async function syncMyNickname() {
+      const snap = state.snapshot;
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!snap || !snap.room_id || snap.peer_id === null || snap.peer_id === undefined || !api) return;
+      const nick = getEffectiveNickname();
+      const key = `${snap.room_id}:${snap.peer_id}:${nick}:${state.myGameType}:${state.myDevice}`;
+      if (state.nicknameSyncedKey === key) return;
+      try {
+        const res = await fetch("/local/room/nickname", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api,
+            room_id: snap.room_id,
+            peer_id: snap.peer_id,
+            nickname: nick,
+            game_type: state.myGameType,
+            device_type: state.myDevice,
+          }),
+        });
+        if (res.ok) {
+          state.nicknameSyncedKey = key;
+          pollRoomPeers();
+        }
+      } catch (_) {}
+    }
+
+    els.nicknameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = els.myNicknameInput.value.trim();
+      if (!val) return;
+      state.myNickname = val;
+      localStorage.setItem("sv-mesh-nickname", val);
+      state.nicknameSyncedKey = "";
+      await syncMyNickname();
+      showToast(`Nama diubah menjadi ${val}.`);
+    });
+
+    async function pollRoomPeers() {
+      const snap = state.snapshot;
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!snap || !snap.room_id || snap.mode === "idle" || !api) return;
+      try {
+        const res = await fetch(`/local/room/peers?api=${encodeURIComponent(api)}&room_id=${snap.room_id}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const peers = Array.isArray(data.peers) ? data.peers : [];
+        els.peerCountBadge.textContent = `${peers.length}/${data.max_devices || 8}`;
+        if (state.lastPeerCount !== null) { if (peers.length > state.lastPeerCount) playChime("join"); else if (peers.length < state.lastPeerCount) playChime("leave"); }
+        state.lastPeerCount = peers.length;
+        if (peers.length === 0) {
+          els.peerList.innerHTML = `<li class="state-box"><p>Belum ada pengguna terhubung.</p></li>`;
+          return;
+        }
+        els.peerList.innerHTML = "";
+        for (const p of peers) {
+          const isMe = snap.peer_id !== null && snap.peer_id === p.peer_id;
+          const li = document.createElement("li");
+          li.className = "peer-item";
+          const initial = (p.nickname || "P").charAt(0).toUpperCase();
+          li.innerHTML = `
+            <div class="peer-left">
+              <span class="avatar-initial">${escapeHtml(initial)}</span>
+              <span class="peer-name">${escapeHtml(p.nickname)}</span>
+            </div>
+            <div class="peer-badges">
+              <span class="badge ${(p.game_type || "VANILLA").toUpperCase() === "MOD" ? "badge-mod" : "badge-vanilla"}">${(p.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA"}</span>
+              <span class="badge badge-device">${(p.device_type || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP"}</span>
+              ${p.is_host ? '<span class="badge badge-accent">Host</span>' : ""}
+              ${isMe ? '<span class="badge">Kamu</span>' : ""}
+              ${snap.mode === "host" && !p.is_host ? `<button type="button" class="btn btn-sm peer-action-btn" data-kick-id="${p.peer_id}" data-kick-ban="0">Kick</button><button type="button" class="btn btn-danger btn-sm peer-action-btn" data-kick-id="${p.peer_id}" data-kick-ban="1">Ban</button>` : ""}
+            </div>
+          `;
+          if (snap.mode === "host" && !p.is_host) {
+            li.querySelectorAll("[data-kick-id]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const banIp = btn.dataset.kickBan === "1";
+                const api = els.controlApiInput.value.trim() || state.activeApi;
+                const res = await fetch("/local/room/kick", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    api,
+                    room_id: snap.room_id,
+                    target_peer_id: p.peer_id,
+                    ban_ip: banIp,
+                  }),
+                });
+                const rdata = await res.json();
+                showToast(rdata.message || (res.ok ? "Pemain dikeluarkan." : "Gagal."));
+                if (res.ok) pollRoomPeers();
+              });
+            });
+          }
+          els.peerList.appendChild(li);
+        }
+
+        if (Array.isArray(data.allowed_link_domains) && data.allowed_link_domains.length > 0) {
+          state.allowedLinkDomains = data.allowed_link_domains;
+          els.allowedDomainsText.textContent = "Domain diizinkan (HTTPS): " + data.allowed_link_domains.join(", ");
+        }
+        const metaParts = [data.game_version, data.season_day].filter(Boolean);
+        if (metaParts.length > 0) {
+          els.roomVersionBadge.textContent = metaParts.join(" • ");
+          els.roomVersionBadge.classList.remove("hidden");
+        } else {
+          els.roomVersionBadge.classList.add("hidden");
+        }
+        renderRoomLinks(data.discord_url || "", data.mod_url || "", data.room_note || "", snap.mode === "host");
+      } catch (_) {}
+    }
+
+    function extractHostDomain(urlStr) {
+      try {
+        return new URL(urlStr).hostname.toLowerCase();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function isAllowedLinkClient(urlStr) {
+      if (!urlStr) return true;
+      if (!urlStr.startsWith("https://")) return false;
+      const host = extractHostDomain(urlStr);
+      if (!host) return false;
+      return state.allowedLinkDomains.some((d) => host === d || host.endsWith("." + d));
+    }
+
+    function renderRoomLinks(discordUrl, modUrl, roomNote, isHost) {
+      els.roomLinksForm.classList.toggle("hidden", !isHost);
+      const key = `${discordUrl}|${modUrl}|${roomNote}|${isHost}`;
+      if (state.roomLinksKey === key) return;
+      state.roomLinksKey = key;
+
+      if (
+        isHost &&
+        document.activeElement !== els.roomDiscordUrl &&
+        document.activeElement !== els.roomModUrl &&
+        document.activeElement !== els.roomNoteInput
+      ) {
+        els.roomDiscordUrl.value = discordUrl;
+        els.roomModUrl.value = modUrl;
+        els.roomNoteInput.value = roomNote;
+      }
+
+      const items = [];
+      if (discordUrl) {
+        items.push({ label: "Discord", url: discordUrl, domain: extractHostDomain(discordUrl) });
+      }
+      if (modUrl) {
+        items.push({ label: "Mod / File", url: modUrl, domain: extractHostDomain(modUrl) });
+      }
+
+      els.roomLinksDisplay.innerHTML = "";
+      if (roomNote) {
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "room-note-box";
+        noteDiv.textContent = roomNote;
+        els.roomLinksDisplay.appendChild(noteDiv);
+      }
+
+      if (items.length === 0) {
+        if (!roomNote) {
+          els.roomLinksDisplay.innerHTML = `<div class="state-box"><p>Belum ada link Discord, Mod, atau catatan dari Host.</p></div>`;
+        }
+        return;
+      }
+      for (const it of items) {
+        const card = document.createElement("div");
+        card.className = "room-link-item";
+        card.innerHTML = `
+          <div class="room-link-meta">
+            <p class="room-link-title">
+              <span>${escapeHtml(it.label)}</span>
+              <span class="badge">${escapeHtml(it.domain)}</span>
+            </p>
+            <p class="room-link-url">${escapeHtml(it.url)}</p>
+          </div>
+          <div class="room-link-actions">
+            <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(it.url)}">Salin</button>
+            <a class="btn btn-primary btn-sm" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Buka</a>
+          </div>
+        `;
+        card.querySelector("[data-copy-url]").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(it.url);
+            showToast(`Link ${it.label} disalin.`);
+          } catch (_) {
+            showToast("Gagal menyalin link.");
+          }
+        });
+        els.roomLinksDisplay.appendChild(card);
+      }
+    }
+
+    els.roomLinksForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const snap = state.snapshot;
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!snap || !snap.room_id || !api) return;
+      const discordUrl = els.roomDiscordUrl.value.trim();
+      const modUrl = els.roomModUrl.value.trim();
+
+      if (discordUrl && !isAllowedLinkClient(discordUrl)) {
+        showToast("Link Discord harus HTTPS dan memakai domain yang diizinkan.");
+        return;
+      }
+      if (modUrl && !isAllowedLinkClient(modUrl)) {
+        showToast("Link Mod harus HTTPS dan memakai domain whitelist (misal vikingfile.com, easyfileupload.io, file.kiwi, drive.google.com, mediafire.com, nexusmods.com).");
+        return;
+      }
+
+      const res = await fetch("/local/room/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api,
+          room_id: snap.room_id,
+          discord_url: discordUrl || null,
+          mod_url: modUrl || null,
+          room_note: els.roomNoteInput.value.trim() || null,
+        }),
+      });
+      const data = await res.json();
+      showToast(data.message || (res.ok ? "Link room disimpan." : "Gagal menyimpan link."));
+      if (res.ok) {
+        state.roomLinksKey = "";
+        pollRoomPeers();
+      }
+    });
+
+    // Room View: Chat Room (Auto hapus 24 jam)
+    function renderChatMessages() {
+      const list = state.roomMessages;
+      const myName = getEffectiveNickname();
+      const myPeerId = state.snapshot ? state.snapshot.peer_id : null;
+
+      if (!list || list.length === 0) {
+        els.chatMessages.innerHTML = `<div class="chat-empty">Belum ada pesan di Chat Room. Mulai percakapan di bawah.</div>`;
+        return;
+      }
+
+      const wasAtBottom = els.chatMessages.scrollHeight - els.chatMessages.scrollTop - els.chatMessages.clientHeight < 60;
+      els.chatMessages.innerHTML = "";
+      for (const m of list) {
+        const isMine = (myPeerId !== null && m.sender_peer_id === myPeerId) || (m.sender_name === myName);
+        const div = document.createElement("div");
+        div.className = `chat-bubble${isMine ? " mine" : ""}`;
+        div.innerHTML = `
+          <div class="chat-meta">
+            <strong>${escapeHtml(m.sender_name)}</strong>
+            ${m.is_host ? '<span class="badge badge-accent">Host</span>' : ""}
+            <span>${formatTime(m.sent_at_ms)}</span>
+          </div>
+          <p class="chat-text">${escapeHtml(m.text)}</p>
+        `;
+        els.chatMessages.appendChild(div);
+      }
+      if (wasAtBottom) {
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+      }
+    }
+
+    async function pollChatMessages() {
+      const snap = state.snapshot;
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!snap || !snap.room_id || snap.mode === "idle" || !api) return;
+
+      const url = `/local/chat?api=${encodeURIComponent(api)}&channel=room&room_id=${snap.room_id}&after_id=${state.lastRoomId}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const incoming = await res.json();
+        if (!Array.isArray(incoming) || incoming.length === 0) return;
+
+        const existingIds = new Set(state.roomMessages.map((m) => m.id));
+        for (const m of incoming) {
+          if (!existingIds.has(m.id)) state.roomMessages.push(m);
+          if (m.id > state.lastRoomId) state.lastRoomId = m.id;
+        }
+        saveChatCache(`sv-mesh-chat-room-${snap.room_id}`, state.roomMessages);
+        renderChatMessages();
+      } catch (_) {}
+    }
+
+    els.chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = els.chatInput.value.trim();
+      const snap = state.snapshot;
+      const api = els.controlApiInput.value.trim() || state.activeApi;
+      if (!text || !snap || !snap.room_id || !api) return;
+
+      els.chatSendBtn.disabled = true;
+      try {
+        const res = await fetch("/local/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api,
+            channel: "room",
+            room_id: snap.room_id,
+            peer_id: snap.peer_id,
+            sender_name: getEffectiveNickname(),
+            text,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          els.chatInput.value = "";
+          await pollChatMessages();
+        } else {
+          showToast(data.message || "Gagal mengirim pesan.");
+        }
+      } catch (_) {
+        showToast("Gagal mengirim pesan ke server.");
+      } finally {
+        els.chatSendBtn.disabled = false;
+        els.chatInput.focus();
+      }
+    });
+
+    // Room header actions
+    els.copyRoomBtn.addEventListener("click", async () => {
+      if (!state.snapshot || !state.snapshot.room_id) return;
+      await navigator.clipboard.writeText(String(state.snapshot.room_id));
+      showToast(`Room ID ${state.snapshot.room_id} disalin.`);
+    });
+
+    els.copyLanBtn.addEventListener("click", async () => {
+      const target = els.lanTargetText.textContent || "127.0.0.1";
+      await navigator.clipboard.writeText(target);
+      showToast(`Alamat ${target} disalin.`);
+    });
+
+    els.leaveRoomBtn.addEventListener("click", async () => {
+      const res = await fetch("/local/stop", { method: "POST" });
+      const data = await res.json();
+      state.currentRoomId = null;
+      state.nicknameSyncedKey = "";
+      showToast(data.message || "Keluar dari room.");
+      pollStatus();
+      loadWorlds();
+    });
+
+    // Poll local meshnet status & switch automatically between Lobby View and Room View
+    async function pollStatus() {
+      try {
+        const res = await fetch("/local/status");
+        if (!res.ok) return;
+        const snap = await res.json();
+        state.snapshot = snap;
+
+        if (snap.last_error) {
+          els.errorBanner.textContent = snap.last_error;
+          els.errorBanner.classList.remove("hidden");
+        } else {
+          els.errorBanner.classList.add("hidden");
+        }
+
+        const inRoom =
+          snap.mode !== "idle" &&
+          snap.room_id !== null &&
+          snap.connection_state !== "error" &&
+          snap.connection_state !== "idle";
+
+        els.lobbyView.classList.toggle("hidden", inRoom);
+        els.roomView.classList.toggle("hidden", !inRoom);
+
+        if (inRoom) {
+          // Masuk ke Room baru -> muat cache lokal 24 jam & sync nickname
+          if (state.currentRoomId !== snap.room_id) {
+            state.currentRoomId = snap.room_id;
+            state.roomMessages = loadChatCache(`sv-mesh-chat-room-${snap.room_id}`);
+            state.lastRoomId = state.roomMessages.reduce((mx, m) => Math.max(mx, m.id || 0), 0);
+            state.roomLinksKey = "";
+            if (!els.myNicknameInput.value) els.myNicknameInput.value = getEffectiveNickname();
+            renderChatMessages();
+            syncMyNickname();
+            pollRoomPeers();
+            pollChatMessages();
+          }
+
+          els.roomStateDot.setAttribute("data-state", snap.connection_state);
+          if (state.lastConnState && state.lastConnState !== snap.connection_state && (snap.connection_state === "reconnecting" || snap.connection_state === "degraded" || snap.connection_state === "error")) { playChime("alert"); }
+          state.lastConnState = snap.connection_state;
+          els.roomTitleText.textContent = `Room #${snap.room_id}`;
+          els.roomRoleBadge.textContent = snap.mode === "host" ? "Host" : "Guest";
+          els.roomLockBadge.classList.toggle("hidden", !snap.is_locked);
+          const pingStr = typeof snap.ping_ms === "number" ? `Ping ${snap.ping_ms.toFixed(0)} ms` : "Menyambungkan...";
+          els.roomStatsText.textContent = `${pingStr} | ${snap.status_label}`;
+
+          const isGuest = snap.mode === "guest";
+          els.guestLanNotice.classList.toggle("hidden", !isGuest);
+          els.copyLanBtn.classList.toggle("hidden", !isGuest);
+          if (isGuest && snap.local_lan_addr) {
+            const lanDisplay = snap.local_lan_addr.endsWith(":24642") ? "127.0.0.1" : snap.local_lan_addr;
+            els.lanTargetText.textContent = lanDisplay;
+            els.copyLanBtn.textContent = `Salin ${lanDisplay}`;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Feedback form
+    els.feedbackForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitFeedbackBtn");
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch("/local/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api: els.controlApiInput.value.trim() || state.activeApi,
+            kind: document.getElementById("fbKind").value,
+            nickname: document.getElementById("fbNick").value.trim() || getEffectiveNickname(),
+            message: document.getElementById("fbMessage").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        showToast(data.message);
+        if (data.ok) {
+          els.feedbackForm.reset();
+          closeModal();
+        }
+      } catch (_) {
+        showToast("Gagal mengirim laporan.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Boot
+    if (state.supabaseUrl) els.supabaseUrlInput.value = state.supabaseUrl;
+    if (state.supabaseAnonKey) els.supabaseAnonInput.value = state.supabaseAnonKey;
+    if (state.myNickname) els.myNicknameInput.value = state.myNickname;
+
+    discoverServer(localStorage.getItem("sv-mesh-custom-api"));
+    pollStatus();
+    const statusTimer = setInterval(pollStatus, 1000);
+    const roomSyncTimer = setInterval(() => {
+      if (state.currentRoomId) {
+        pollRoomPeers();
+        pollChatMessages();
+      }
+    }, 2000);
+
+    els.quitAppBtn.addEventListener("click", async () => {
+      if (!confirm("Tutup aplikasi Stardew Meshnet dan putuskan koneksi aktif?")) return;
+      els.quitAppBtn.disabled = true;
+      clearInterval(statusTimer);
+      clearInterval(roomSyncTimer);
+      try {
+        await fetch("/local/app/quit", { method: "POST" });
+      } catch (_) {}
+      showToast("Aplikasi ditutup.");
+      setTimeout(() => { window.close(); }, 500);
+    });
+  </script>
+</body>
+</html>
