@@ -1233,7 +1233,7 @@
           <div class="profile-bar" aria-label="Pengenal perangkat dan jenis game">
             <div class="profile-bar-group">
               <span class="profile-bar-label">Device:</span>
-              <span class="badge badge-device" id="detectedDeviceBadge">DESKTOP</span>
+              <span class="badge badge-device" id="detectedDeviceBadge">Desktop</span>
             </div>
             <div class="profile-bar-group">
               <span class="profile-bar-label">Jenis Game:</span>
@@ -1375,7 +1375,7 @@
               <span class="filter-sep" aria-hidden="true"></span>
               <button type="button" class="filter-pill" data-filter-device="ALL" aria-pressed="true">Semua Perangkat</button>
               <button type="button" class="filter-pill" data-filter-device="DESKTOP" aria-pressed="false">Desktop</button>
-              <button type="button" class="filter-pill" data-filter-device="HP" aria-pressed="false">HP</button>
+              <button type="button" class="filter-pill" data-filter-device="HP" aria-pressed="false">Android</button>
             </div>
           </div>
           <div id="worldsContainer" class="world-list" aria-live="polite">
@@ -1529,6 +1529,15 @@
   <script>
     const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // Hapus otomatis setelah 24 jam
 
+        function normalizeDeviceKey(raw) {
+      const v = String(raw || "").trim().toUpperCase();
+      return (v === "HP" || v === "ANDROID" || v === "MOBILE") ? "HP" : "DESKTOP";
+    }
+
+    function formatDeviceLabel(raw) {
+      return normalizeDeviceKey(raw) === "HP" ? "Android" : "Desktop";
+    }
+
     const state = {
       snapshot: null,
       authUser: null,
@@ -1539,7 +1548,17 @@
       supabaseAnonKey: localStorage.getItem("sv-mesh-sb-anon") || "",
       myNickname: localStorage.getItem("sv-mesh-nickname") || "",
       myGameType: (localStorage.getItem("sv-mesh-game-type") === "MOD" ? "MOD" : "VANILLA"),
-      myDevice: (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "HP" : "DESKTOP"),
+      myDevice: (() => {
+        const ua = navigator.userAgent || "";
+        const uad = navigator.userAgentData;
+        const plat = (uad && uad.platform) || navigator.platform || "";
+        const isMobile =
+          /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+          /Android/i.test(plat) ||
+          Boolean(uad && uad.mobile) ||
+          (navigator.maxTouchPoints > 0 && /Linux|Android/i.test(plat));
+        return isMobile ? "HP" : "DESKTOP";
+      })(),
       nicknameSyncedKey: "",
       lastRoomId: 0,
       currentRoomId: null,
@@ -1558,6 +1577,9 @@
       soundEnabled: localStorage.getItem("sv-mesh-sound") !== "0",
       lastPeerCount: null,
       lastConnState: null,
+      autoLeaving: false,
+      hostMissingStrikes: 0,
+      selfMissingStrikes: 0,
       toastTimer: null,
     };
 
@@ -1762,7 +1784,7 @@
     els.tabHost.addEventListener("click", () => switchMode("host"));
 
     // Auto-detect device & VANILLA/MOD selector
-    els.detectedDeviceBadge.textContent = state.myDevice;
+    els.detectedDeviceBadge.textContent = formatDeviceLabel(state.myDevice);
     function setGameType(type) {
       state.myGameType = type === "MOD" ? "MOD" : "VANILLA";
       localStorage.setItem("sv-mesh-game-type", state.myGameType);
@@ -2141,7 +2163,7 @@
 
       const filtered = all.filter((w) => {
         const gType = (w.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA";
-        const hDev = (w.host_device || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP";
+        const hDev = normalizeDeviceKey(w.host_device);
         if (fg !== "ALL" && gType !== fg) return false;
         if (fd !== "ALL" && hDev !== fd) return false;
         if (q) {
@@ -2172,7 +2194,7 @@
       els.worldsContainer.innerHTML = "";
       for (const w of filtered) {
         const gType = (w.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA";
-        const hDev = (w.host_device || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP";
+        const hDev = normalizeDeviceKey(w.host_device);
         const gClass = gType === "MOD" ? "badge-mod" : "badge-vanilla";
         const modMismatch = gType === "MOD" && hDev !== state.myDevice;
         const item = document.createElement("div");
@@ -2181,7 +2203,7 @@
           <div>
             <div class="world-badges">
               <span class="badge ${gClass}">${gType}</span>
-              <span class="badge badge-device">${hDev}</span>
+              <span class="badge badge-device">${formatDeviceLabel(hDev)}</span>
               ${w.game_version ? `<span class="badge">${escapeHtml(w.game_version)}</span>` : ""}
               ${w.season_day ? `<span class="badge">${escapeHtml(w.season_day)}</span>` : ""}
               ${w.is_locked ? '<span class="badge">Terkunci</span>' : ""}
@@ -2201,7 +2223,7 @@
           state.activeUdp = w.relay_endpoint;
           document.getElementById("guestRoomId").value = w.room_id;
           if (modMismatch) {
-            showToast(`Peringatan: Room #${w.room_id} memakai MOD (${hDev}), sedangkan perangkatmu ${state.myDevice}. SMAPI HP dan Desktop rawan tidak cocok.`);
+            showToast(`Peringatan: Room #${w.room_id} memakai MOD (${formatDeviceLabel(hDev)}), sedangkan perangkatmu ${formatDeviceLabel(state.myDevice)}. SMAPI Android dan Desktop rawan tidak cocok.`);
             return;
           }
           if (w.is_locked) {
@@ -2278,18 +2300,92 @@
       showToast(`Nama diubah menjadi ${val}.`);
     });
 
+        function clearRoomChat(roomId) {
+      if (roomId) {
+        try { localStorage.removeItem(`sv-mesh-chat-room-${roomId}`); } catch (_) {}
+      }
+      // Bersihkan juga seluruh cache chat room lama agar tidak muncul kembali di room baru
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("sv-mesh-chat-room-")) keys.push(k);
+        }
+        keys.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+      state.roomMessages = [];
+      state.lastRoomId = 0;
+      if (els.chatInput) els.chatInput.value = "";
+      renderChatMessages();
+    }
+
+    async function autoLeaveRoom(reason) {
+      if (state.autoLeaving) return;
+      state.autoLeaving = true;
+      state.hostMissingStrikes = 0;
+      state.selfMissingStrikes = 0;
+      state.lastPeerCount = null;
+      try {
+        await fetch("/local/stop", { method: "POST" });
+      } catch (_) {}
+      const closedRoomId = state.currentRoomId || (state.snapshot && state.snapshot.room_id) || null;
+      clearRoomChat(closedRoomId);
+      state.currentRoomId = null;
+      state.nicknameSyncedKey = "";
+      state.autoLeaving = false;
+      showToast(reason || "Host telah keluar dari room. Kamu dikembalikan ke Lobby.");
+      pollStatus();
+      loadWorlds();
+    }
+
     async function pollRoomPeers() {
       const snap = state.snapshot;
       const api = els.controlApiInput.value.trim() || state.activeApi;
-      if (!snap || !snap.room_id || snap.mode === "idle" || !api) return;
+      if (!snap || !snap.room_id || snap.mode === "idle" || !api || state.autoLeaving) return;
       try {
         const res = await fetch(`/local/room/peers?api=${encodeURIComponent(api)}&room_id=${snap.room_id}`);
+        if (res.status === 404 || res.status === 410) {
+          if (snap.mode === "guest") {
+            await autoLeaveRoom("Room sudah ditutup oleh Host. Kamu dikembalikan ke Lobby.");
+          }
+          return;
+        }
         if (!res.ok) return;
         const data = await res.json();
         const peers = Array.isArray(data.peers) ? data.peers : [];
         els.peerCountBadge.textContent = `${peers.length}/${data.max_devices || 8}`;
         if (state.lastPeerCount !== null) { if (peers.length > state.lastPeerCount) playChime("join"); else if (peers.length < state.lastPeerCount) playChime("leave"); }
         state.lastPeerCount = peers.length;
+
+        if (snap.mode === "guest") {
+          const hasHost = peers.some((p) => Boolean(p.is_host));
+          if (!hasHost) {
+            state.hostMissingStrikes += 1;
+            if (state.hostMissingStrikes >= 2) {
+              await autoLeaveRoom("Host telah keluar dari room. Kamu dikembalikan ke Lobby.");
+              return;
+            }
+          } else {
+            state.hostMissingStrikes = 0;
+          }
+
+          if (peers.length > 0 && snap.peer_id !== null && snap.peer_id !== undefined) {
+            const hasSelf = peers.some((p) => p.peer_id === snap.peer_id);
+            if (!hasSelf) {
+              state.selfMissingStrikes += 1;
+              if (state.selfMissingStrikes >= 2) {
+                await autoLeaveRoom("Kamu telah keluar atau dikeluarkan dari room.");
+                return;
+              }
+            } else {
+              state.selfMissingStrikes = 0;
+            }
+          }
+        } else {
+          state.hostMissingStrikes = 0;
+          state.selfMissingStrikes = 0;
+        }
+
         if (peers.length === 0) {
           els.peerList.innerHTML = `<li class="state-box"><p>Belum ada pengguna terhubung.</p></li>`;
           return;
@@ -2307,7 +2403,7 @@
             </div>
             <div class="peer-badges">
               <span class="badge ${(p.game_type || "VANILLA").toUpperCase() === "MOD" ? "badge-mod" : "badge-vanilla"}">${(p.game_type || "VANILLA").toUpperCase() === "MOD" ? "MOD" : "VANILLA"}</span>
-              <span class="badge badge-device">${(p.device_type || "DESKTOP").toUpperCase() === "HP" ? "HP" : "DESKTOP"}</span>
+              <span class="badge badge-device">${formatDeviceLabel(p.device_type)}</span>
               ${p.is_host ? '<span class="badge badge-accent">Host</span>' : ""}
               ${isMe ? '<span class="badge">Kamu</span>' : ""}
               ${snap.mode === "host" && !p.is_host ? `<button type="button" class="btn btn-sm peer-action-btn" data-kick-id="${p.peer_id}" data-kick-ban="0">Kick</button><button type="button" class="btn btn-danger btn-sm peer-action-btn" data-kick-id="${p.peer_id}" data-kick-ban="1">Ban</button>` : ""}
@@ -2577,8 +2673,13 @@
     els.leaveRoomBtn.addEventListener("click", async () => {
       const res = await fetch("/local/stop", { method: "POST" });
       const data = await res.json();
+      const closedRoomId = state.currentRoomId || (state.snapshot && state.snapshot.room_id) || null;
+      clearRoomChat(closedRoomId);
       state.currentRoomId = null;
       state.nicknameSyncedKey = "";
+      state.hostMissingStrikes = 0;
+      state.selfMissingStrikes = 0;
+      state.lastPeerCount = null;
       showToast(data.message || "Keluar dari room.");
       pollStatus();
       loadWorlds();
@@ -2608,12 +2709,22 @@
         els.lobbyView.classList.toggle("hidden", inRoom);
         els.roomView.classList.toggle("hidden", !inRoom);
 
+        if (!inRoom && state.currentRoomId !== null) {
+          clearRoomChat(state.currentRoomId);
+          state.currentRoomId = null;
+          state.nicknameSyncedKey = "";
+          state.hostMissingStrikes = 0;
+          state.selfMissingStrikes = 0;
+          state.lastPeerCount = null;
+        }
+
         if (inRoom) {
           // Masuk ke Room baru -> muat cache lokal 24 jam & sync nickname
           if (state.currentRoomId !== snap.room_id) {
             state.currentRoomId = snap.room_id;
-            state.roomMessages = loadChatCache(`sv-mesh-chat-room-${snap.room_id}`);
-            state.lastRoomId = state.roomMessages.reduce((mx, m) => Math.max(mx, m.id || 0), 0);
+            state.roomMessages = [];
+            state.lastRoomId = 0;
+            try { localStorage.removeItem(`sv-mesh-chat-room-${snap.room_id}`); } catch (_) {}
             state.roomLinksKey = "";
             if (!els.myNicknameInput.value) els.myNicknameInput.value = getEffectiveNickname();
             renderChatMessages();
